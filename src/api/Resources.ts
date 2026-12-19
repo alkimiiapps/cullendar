@@ -1,60 +1,62 @@
-// Libraries
-import { reactive } from 'vue'
 // Types
-import type { InternalResource, InternalResourceGroup, Resource, DateEventsMap, BuildEventsResult, BuildResourcesResult } from '../types'
+import { type Ref } from 'vue'
+import type { InternalResource, InternalResourceGroup, InternalResourceOrGroup, Resource, BuildResourcesResult, BuildInternalResult } from '../types'
 // Utils
 import removeKeys from '../utils/object/RemoveKeys'
+import sortByNOrder from '../utils/array/sortByNOrder'
 
-const EXCLUDED_RESOURCE_FIELDS = ['id', 'nOrder', 'isGroup', 'isCollapsed', 'resources', 'maxEvents']
+const EXCLUDED_RESOURCE_FIELDS = ['id', 'nOrder', 'isGroup', 'isCollapsed', 'resources']
 
-const collapsedSet = reactive(new Set())
+export default function build(resources: Resource[] = [], internal: BuildInternalResult): BuildResourcesResult {
+  const sortedResources = sortByNOrder<Resource>(resources)
 
-export default function build(resources: Resource[] = [], eventMap: BuildEventsResult = new Map()): BuildResourcesResult {
-  const sorted = sortByNOrder<Resource>(resources)
-  const resourceMap = new Map()
+  const values: InternalResourceOrGroup[] = []
+  const map: Map<string, number> = new Map()
 
-  for (var i = 0; i < sorted.length; i++) {
-    const resource = sorted[i]
-    const parent = resource.resources ? toGroup(resource, eventMap) : toResource(resource, eventMap.get(resource.id))
+  for (var i = 0; i < sortedResources.length; i++) {
+    const resource = sortedResources[i]
+    const parent = resource.resources ? toInternalResourceGroup(resource, internal.collapsedResourceGroups) : toInternalResource(resource)
 
-    resourceMap.set(parent.id, parent)
+    map.set(parent.id, values.length)
+    values.push(parent)
 
-    if ('isGroup' in parent && !parent.isCollapsed && parent.resources.length) {
+    if (parent.isGroup && !parent.isCollapsed && parent.resources.length) {
       for (var j = 0; j < parent.resources.length; j++) {
         const child = parent.resources[j]
-        resourceMap.set(child.id, child)
+
+        map.set(child.id, values.length)
+        values.push(child)
       }
     }
   }
 
-  return resourceMap
+  return {
+    values,
+    map
+  }
 }
 
-function toGroup(val: Resource, eventMap: BuildEventsResult): InternalResourceGroup {
-  const isCollapsed = collapsedSet.has(val.id)
+function toInternalResource(resource: Resource): InternalResource {
+  return {
+    id: resource.id,
+    nOrder: resource.nOrder,
+    isGroup: false,
+    isEventDroppable: resource.isEventDroppable ?? true,
+    data: removeKeys(resource, EXCLUDED_RESOURCE_FIELDS)
+  }
+}
+
+function toInternalResourceGroup(resource: Resource, collapsedResourceGroups: Ref<Set<string>>): InternalResourceGroup {
+  const internalResource = toInternalResource(resource)
+  const isCollapsed = collapsedResourceGroups.value.has(resource.id)
 
   return {
-    id: val.id,
-    nOrder: val.nOrder,
+    ...internalResource,
     isGroup: true,
     isCollapsed,
-    resources: sortByNOrder<InternalResource>(val.resources!.map(v => toResource(v, eventMap.get(v.id)))),
-    data: removeKeys(val, EXCLUDED_RESOURCE_FIELDS),
-    open: () => collapsedSet.delete(val.id),
-    close: () => collapsedSet.add(val.id)
+    resources: sortByNOrder<InternalResource>(resource.resources!.map(v => toInternalResource(v))),
+    open: () => collapsedResourceGroups.value.delete(resource.id),
+    close: () => collapsedResourceGroups.value.add(resource.id),
+    toggle: () => isCollapsed ? collapsedResourceGroups.value.delete(resource.id) : collapsedResourceGroups.value.add(resource.id)
   }
-}
-
-function toResource(val: Resource, events: DateEventsMap = new Map()): InternalResource {
-  return {
-    id: val.id,
-    nOrder: val.nOrder,
-    isEventDroppable: val.isEventDroppable ?? true,
-    maxEvents: Math.max(...Array.from(events.values()).map(v => v.size), 1),
-    data: removeKeys(val, EXCLUDED_RESOURCE_FIELDS)
-  }
-}
-
-function sortByNOrder<T extends { nOrder?: number }>(arr: T[]): T[] {
-  return arr.slice().sort((a, b) => (a.nOrder ?? Number.MAX_SAFE_INTEGER) - (b.nOrder ?? Number.MAX_SAFE_INTEGER))
 }

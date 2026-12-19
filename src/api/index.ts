@@ -1,5 +1,5 @@
 // Libraries
-import { ref, computed, reactive, toValue, watch } from 'vue'
+import { computed, reactive, toValue, watch } from 'vue'
 // Types
 import type { BuildApiOptions, BuildApiResult } from '../types'
 // API
@@ -8,21 +8,21 @@ import buildLayout from './Layout'
 import buildEvents from './Events'
 import buildResources from './Resources'
 import buildCallbacks from './Callbacks'
-import buildUtils from './Utils'
+import buildElements from './Elements'
 import buildInternal from './Internal'
+import buildUtils from './Utils'
 
 export default function create(options: BuildApiOptions = {}): BuildApiResult {
-  const elements = ref()
-
+  const elements = buildElements()
   const view = computed(() => buildView(toValue(options.view)))
   const layout = computed(() => buildLayout(toValue(options.layout)))
 
+  const internal = buildInternal(elements, view, layout)
+
   const events = computed(() => buildEvents(toValue(options.events), view.value.timezone))
-  const resources = computed(() => buildResources(toValue(options.resources), events.value))
+  const resources = computed(() => buildResources(toValue(options.resources), internal))
 
   const callbacks = computed(() => buildCallbacks(toValue(options.callbacks)))
-
-  const internal = buildInternal(view, layout)
   const utils = buildUtils(view, events, resources, internal)
 
   watch(view, () => callbacks.value.onView(view.value))

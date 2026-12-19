@@ -1,61 +1,50 @@
 <template>
-  <div :class="classes" @mouseenter="onMouseenter">
-    <span
-      v-if="droppable && resource.isEventDroppable"
-      :style="dropzoneStyle"
-      @dragenter="onDragenter"
-      @dragover.prevent
-      @dragleave="isDragOver = false"
-      @drop="onDrop"/>
-    <slot v-bind="{ date, resource, events, isDragOver, isResizeOver }"/>
-  </div>
+  <span
+    v-if="droppable && column.resource.isEventDroppable"
+    :style="style"
+    :data-dragover="isDragOver"
+    @dragenter="onDragenter"
+    @dragleave="isDragOver = false"
+    @dragover.prevent
+    @drop="onDrop"/>
 </template>
 
 <script lang="ts" setup>
 // Libraries
-import { ref, computed, toRefs, inject, type CSSProperties } from 'vue'
+import { ref, computed, toRefs, type CSSProperties } from 'vue'
 import { Temporal } from 'temporal-polyfill'
 // Types
-import type { Event, InternalResource, BuildApiResult, ToPayloadOptions, DragDropNewTimesResult, DragDropCallbackPayload } from '../types'
+import type { Event, ToPayloadOptions, DragDropNewTimesResult, DragDropCallbackPayload } from '../../types'
 // Utils
-import toArray from '../utils/ToArray'
-import isPlainDate from '../utils/date/IsPlainDate'
-import toPlainDateString from '../utils/date/ToPlainDateString'
+import toArray from '../../utils/ToArray'
+import isPlainDate from '../../utils/date/IsPlainDate'
+import toPlainDateString from '../../utils/date/ToPlainDateString'
+// Composables
+import useApi from '../../composables/Api'
+import useColumn from '../../composables/Column'
 
-interface Props {
-  date: string,
-  resource: InternalResource,
-  events: Event[],
-  droppable?: boolean,
-  dragoverClass?: string,
-  resizeoverClass?: string
-}
+withDefaults(defineProps<{ droppable?: boolean }>(), { droppable: true })
 
-const props = withDefaults(defineProps<Props>(), { droppable: true })
+const api = useApi()
+const column = useColumn()
 
-const api = inject('api') as BuildApiResult
 const { view, callbacks, internal } = toRefs(api)
 
 const isDragOver = ref(false)
-const isResizeOver = computed(() => internal.value.resizeResources.has(props.resource.id) && internal.value.resizeDates.has(props.date))
-const dropzoneStyle = computed<CSSProperties>(() => ({
+
+const style = computed<CSSProperties>(() => ({
   position: 'absolute',
   inset: 0,
   pointerEvents: internal.value.isDragging ? 'all' : 'none',
   zIndex: internal.value.isDragging ? 1 : undefined
 }))
 
-const classes = computed(() => [
-  isDragOver.value && props.dragoverClass,
-  isResizeOver.value && props.resizeoverClass
-].filter(Boolean).join(' '))
-
 function onDragenter(e: DragEvent): void {
-  if (e.dataTransfer && e.dataTransfer.types.includes(internal.value.dataTransferType))
+  if (isValidTransfer(e))
     isDragOver.value = true
 }
 function onDrop(e: DragEvent): void {
-  if (!e.dataTransfer || !e.dataTransfer.types.includes(internal.value.dataTransferType))
+  if (!isValidTransfer(e))
     return
 
   isDragOver.value = false
@@ -67,7 +56,7 @@ function onDrop(e: DragEvent): void {
 
   const originDate = toPlainDateString(data.start, view.value.timezone)
 
-  if ((originDate === props.date) && toArray(data.resourceId).includes(props.resource.id))
+  if ((originDate === column.date) && toArray(data.resourceId).includes(column.resource.id))
     return
 
   const times = isPlainDate(data.start) ? toNewDates(data) : toNewTimes(data)
@@ -78,8 +67,14 @@ function onDrop(e: DragEvent): void {
 
   callbacks.value.onMoveEvent(payload)
 }
+function isValidTransfer(e: DragEvent): e is DragEvent & { dataTransfer: DataTransfer } {
+  if (!e.dataTransfer)
+    return false
+
+  return e.dataTransfer.types.includes(internal.value.dataTransferType)
+}
 function toNewDates(event: Event): DragDropNewTimesResult {
-  const day = Temporal.PlainDate.from(props.date)
+  const day = Temporal.PlainDate.from(column.date)
   const duration = Temporal.PlainDate.from(event.start).until(Temporal.PlainDate.from(event.end))
 
   return {
@@ -88,7 +83,7 @@ function toNewDates(event: Event): DragDropNewTimesResult {
   }
 }
 function toNewTimes(event: Event): DragDropNewTimesResult {
-  const day = Temporal.PlainDate.from(props.date)
+  const day = Temporal.PlainDate.from(column.date)
   const start = Temporal.Instant.from(event.start).toZonedDateTimeISO(view.value.timezone)
   const end = Temporal.Instant.from(event.end).toZonedDateTimeISO(view.value.timezone)
   const duration = start.until(end)
@@ -107,12 +102,9 @@ function toNewTimes(event: Event): DragDropNewTimesResult {
 function toPayload(options: ToPayloadOptions = {}): DragDropCallbackPayload {
   return {
     ...options,
-    date: props.date,
-    resource: props.resource,
+    date: column.date,
+    resource: column.resource,
     view: view.value
   }
-}
-function onMouseenter(): void {
-  callbacks.value.onDayEnter(toPayload())
 }
 </script>

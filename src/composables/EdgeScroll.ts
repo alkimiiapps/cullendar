@@ -54,12 +54,19 @@ export default function useEdgeScroll(el: HTMLElement): UseEdgeScrollResult {
     vy = 0
   }
 
+  function scrollBy(x: number, y: number): void {
+    el.scrollBy(x, y)
+
+    scrolledX.value = el.scrollLeft - scrollX
+    scrolledY.value = el.scrollTop - scrollY
+  }
+
   function tick(): void {
     vx = vx + (targetVX - vx) * SMOOTHING
     vy = vy + (targetVY - vy) * SMOOTHING
 
     if (vx !== 0 || vy !== 0)
-      el.scrollBy(vx, vy)
+      scrollBy(vx, vy)
 
     anim = requestAnimationFrame(tick)
   }

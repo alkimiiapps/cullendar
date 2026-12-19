@@ -1,9 +1,13 @@
-import type { ComputedRef, Ref, ShallowRef, UnwrapRef, MaybeRef, MaybeRefOrGetter } from 'vue'
+import type { ComputedRef, Ref, ShallowRef, UnwrapRef, MaybeRef, MaybeRefOrGetter, CSSProperties } from 'vue'
 import type { Virtualizer as TanstackVirtualizer, ScrollToOptions } from '@tanstack/vue-virtual'
 
 export type Virtualizer = TanstackVirtualizer<HTMLElement, Element>
 
 export type Duration = 'days' | 'weeks' | 'months' | 'years'
+
+export type DayOfWeek = 1 | 2 | 3 | 4 | 5 | 6 | 7
+
+export type ScrollSource = 'Timeline' | 'Resources'
 
 export interface Event extends Record<string, any> {
   id: string,
@@ -22,32 +26,31 @@ export interface Resource extends Record<string, any> {
 export interface InternalResource {
   id: string,
   nOrder?: number,
+  isGroup: false,
   isEventDroppable: boolean,
-  maxEvents: number,
   data: Record<string, any>
 }
 
-export interface InternalResourceGroup {
-  id: string,
-  nOrder?: number,
+export interface InternalResourceGroup extends Omit<InternalResource, 'isGroup'> {
+  resources: InternalResource[],
   isGroup: true,
   isCollapsed: boolean,
-  resources: InternalResource[],
-  data: Record<string, any>,
   open: () => void,
-  close: () => void
+  close: () => void,
+  toggle: () => void
 }
+
+export type InternalResourceOrGroup = InternalResource | InternalResourceGroup
 
 export interface DefaultOptions {
   unit: Duration,
   period: Duration,
   timezone: string,
   span: number,
+  rowSize: number,
   daySize: number,
   dayHeadSize: number,
-  eventSize: number,
-  resourceGroupSize: number,
-  overscan: number
+  overscan: OverscanOption
 }
 
 export interface BuildApiOptions {
@@ -59,7 +62,7 @@ export interface BuildApiOptions {
 }
 
 export interface BuildApiResult extends UnwrapRef<{
-  elements: Ref<BuildElementsResult>,
+  elements: BuildElementsResult,
   view: ComputedRef<BuildViewResult>,
   layout: ComputedRef<BuildLayoutResult>,
   events: ComputedRef<BuildEventsResult>,
@@ -70,12 +73,12 @@ export interface BuildApiResult extends UnwrapRef<{
 }> {}
 
 export interface BuildViewOptions {
-  unit?: MaybeRefOrGetter<Duration>,
-  period?: MaybeRefOrGetter<Duration>,
-  span?: MaybeRefOrGetter<number>,
-  firstDayOfWeek?: MaybeRefOrGetter<number>,
-  date?: MaybeRefOrGetter<string>,
-  timezone?: MaybeRefOrGetter<string>
+  unit?: MaybeRefOrGetter<Duration | undefined>,
+  period?: MaybeRefOrGetter<Duration | undefined>,
+  span?: MaybeRefOrGetter<number | undefined>,
+  firstDayOfWeek?: MaybeRefOrGetter<DayOfWeek | undefined>,
+  date?: MaybeRefOrGetter<string | undefined>,
+  timezone?: MaybeRefOrGetter<string | undefined>
 }
 
 export interface BuildViewResult {
@@ -85,68 +88,100 @@ export interface BuildViewResult {
   end: string,
   timezone: string,
   span: number,
-  firstDayOfWeek?: number,
+  firstDayOfWeek?: DayOfWeek,
   dates: string[]
 }
 
 export interface BuildElementsResult {
-  calendar: HTMLElement,
-  timeline: HTMLElement,
-  resources: HTMLElement
+  calendar: Ref<HTMLElement>,
+  timeline: Ref<HTMLElement>,
+  resources: Ref<HTMLElement>,
+  timelineClientWidth: Ref<number>,
+  timelineScrollbarHeight: Ref<number>
+}
+
+export interface RowSizePayload {
+  api: BuildApiResult,
+  index: number,
+  resource: InternalResourceOrGroup
+}
+
+export type RowSizeOption = (payload: RowSizePayload) => number
+
+export interface OverscanOption {
+  x: number,
+  y: number
 }
 
 export type BuildLayoutOptions = {
-  [K in keyof BuildLayoutResult]?: MaybeRefOrGetter<BuildLayoutResult[K]>
+  daySize?: MaybeRefOrGetter<number | undefined>,
+  dayHeadSize?: MaybeRefOrGetter<number | undefined>,
+  rowSize?: MaybeRef<number | RowSizeOption | undefined>,
+  resourcesClass?: MaybeRefOrGetter<string | undefined>,
+  timelineClass?: MaybeRefOrGetter<string | undefined>,
+  overscan?: MaybeRefOrGetter<number | OverscanOption>
 }
 
 export interface BuildLayoutResult {
   daySize: number,
   dayHeadSize: number,
-  eventSize: number,
-  resourceGroupSize: number,
+  rowSize: RowSizeOption,
   resourcesClass?: string,
   timelineClass?: string,
-  overscan: number
+  overscan: OverscanOption
 }
 
 export type BuildCallbacksOptions = {
   [K in keyof BuildCallbacksResult]?: MaybeRef<BuildCallbacksResult[K]>
 }
 
+export type OnReadyCallback = (api: BuildApiResult) => void
+export type OnViewCallback = (view: BuildViewResult) => void
+export type OnAddEventCallback = (payload: DragDropCallbackPayload) => void
+export type OnMoveEventCallback = (payload: DragDropCallbackPayload) => void
+export type OnResizeEventCallback = (payload: OnResizeEventCallbackPayload) => void
+export type OnBeforeDropEventCallback = (payload: DragDropCallbackPayload) => boolean
+
 export interface BuildCallbacksResult {
-  onReady: (api: BuildApiResult) => void,
-  onView: (view: BuildViewResult) => void,
-  onAddEvent: (payload: DragDropCallbackPayload) => void,
-  onMoveEvent: (payload: DragDropCallbackPayload) => void,
-  onResizeEvent: (payload: OnResizeEventCallbackPayload) => void,
-  onBeforeDropEvent: (payload: DragDropCallbackPayload) => boolean,
-  onDayEnter: (payload: DragDropCallbackPayload) => void
+  onReady: OnReadyCallback,
+  onView: OnViewCallback,
+  onAddEvent: OnAddEventCallback,
+  onMoveEvent: OnMoveEventCallback,
+  onResizeEvent: OnResizeEventCallback,
+  onBeforeDropEvent: OnBeforeDropEventCallback
 }
 
 export interface BuildUtilsResult {
-  getEvents: (resourceId: string, date?: string) => Set<Event>,
+  getEvents: (resourceId: string, date?: string) => Event[],
   getResource: (id: string) => Resource | undefined,
-  scrollToDate: (date: string, options?: ScrollToOptions) => void
+  scrollToDate: (date: string, options?: ScrollToOptions) => void,
+  scrollToResource: (resourceId: string, options?: ScrollToOptions) => void
 }
 
 export interface BuildInternalResult {
   id: string,
   dataTransferType: string,
-  virtualizer: ShallowRef<Virtualizer | undefined>,
+  rowVirtualizer: ShallowRef<Virtualizer | undefined>,
+  colVirtualizer: ShallowRef<Virtualizer | undefined>,
   scale: ComputedRef<number>,
   durations: ComputedRef<Map<string, number>>,
+  width: ComputedRef<number>,
   isDragging: Ref<boolean>,
   isResizing: Ref<boolean>,
   resizeDates: Ref<Set<string>>,
   resizeResources: Ref<Set<string>>,
-  fit: (value: number) => void
+  collapsedResourceGroups: Ref<Set<string>>
 }
 
-export type DateEventsMap = Map<string, Set<Event>>
+export type BuildEventsResult = {
+  values: Event[],
+  resourceDateMap: Map<string,  Map<string, Event[]>>
+}
 
-export type BuildEventsResult = Map<string, DateEventsMap>
-
-export type BuildResourcesResult = Map<string, InternalResourceGroup | InternalResource>
+export interface BuildResourcesResult {
+  values: InternalResourceOrGroup[],
+  map: Map<string, number>
+}
 
 export interface ResizeBoundary {
   id: string,
@@ -166,17 +201,23 @@ export interface ToPayloadOptions {
 
 export interface DragDropCallbackPayload extends ToPayloadOptions {
   date: string,
-  resource: InternalResource,
+  resource: InternalResourceOrGroup,
   view: BuildViewResult
 }
 
 export interface OnResizeEventCallbackPayload {
   event: Event,
-  resource: InternalResource,
+  resource: InternalResourceOrGroup,
   resources: Resource[],
   date: string,
   dates: string[],
   view: BuildViewResult
+}
+
+export interface EventRowMeasurement {
+  event: Event,
+  start: number,
+  duration: number
 }
 
 export interface EventRow {
@@ -184,4 +225,23 @@ export interface EventRow {
   start: number,
   end: number,
   size: number
+}
+
+export interface ColumnContext {
+  resource: InternalResourceOrGroup,
+  date: string,
+  events: Event[],
+  style: CSSProperties,
+  isResizeOver: boolean
+}
+
+export interface ColumnHeadContext {
+  date: string,
+  style: CSSProperties
+}
+
+export interface RowContext {
+  resource: InternalResourceOrGroup,
+  events: Event[],
+  style: CSSProperties
 }

@@ -13,9 +13,9 @@
 // Libraries
 import { toRefs, computed } from 'vue'
 // Types
-import type { BuildApiResult } from '../types'
+import type { BuildApiResult } from '../../types'
 // Utils
-import toPx from '../utils/format/ToPx'
+import toPx from '../../utils/format/ToPx'
 
 const props = defineProps<{
   cullendar: BuildApiResult,

@@ -10,20 +10,20 @@
 
 <script lang="ts" setup>
 // Libraries
-import { ref, toRefs, inject } from 'vue'
+import { ref, toRefs } from 'vue'
 // Types
-import type { Event, ResizeBoundary, InternalResource, BuildApiResult } from '../types'
+import type { Event, ResizeBoundary } from '../../types'
 // Composables
-import useEdgeScroll from '../composables/EdgeScroll'
+import useApi from '../../composables/Api'
+import useColumn from '../../composables/Column'
+import useEdgeScroll from '../../composables/EdgeScroll'
 
-const props = defineProps<{
-  event: Event,
-  resource: InternalResource,
-  date: string
-}>()
+const props = defineProps<{ event: Event }>()
 
-const api = inject('api') as BuildApiResult
-const { elements, view, resources, layout, callbacks, utils, internal } = toRefs(api)
+const api = useApi()
+const column = useColumn()
+
+const { elements, view, resources, callbacks, utils, internal } = toRefs(api)
 
 const resourceBoundaries: ResizeBoundary[] = []
 const dateBoundaries: ResizeBoundary[] = []
@@ -52,8 +52,8 @@ function onMousemove(e: MouseEvent): void {
   const deltaX = Math.max(0, e.clientX - startX.value + scrolledX.value)
   const deltaY = Math.max(0, e.clientY - startY.value + scrolledY.value)
 
-  updateResizeSelection(resourceBoundaries, internal.value.resizeResources, deltaY, props.resource.id)
-  updateResizeSelection(dateBoundaries, internal.value.resizeDates, deltaX, props.date)
+  updateResizeSelection(resourceBoundaries, internal.value.resizeResources, deltaY, column.resource.id)
+  updateResizeSelection(dateBoundaries, internal.value.resizeDates, deltaX, column.date)
 }
 function onMouseup(): void {
   const resources = Array.from(internal.value.resizeResources.values()).slice(1).map(id => utils.value.getResource(id)!)
@@ -74,9 +74,9 @@ function onMouseup(): void {
 
   callbacks.value.onResizeEvent({
     event: props.event,
-    resource: props.resource,
+    resource: column.resource,
     resources,
-    date: props.date,
+    date: column.date,
     dates,
     view: view.value
   })
@@ -94,13 +94,14 @@ function updateResizeSelection(boundaries: ResizeBoundary[], selectedIds: Set<st
 }
 function setDateResizeBoundaries(): void {
   let edge = 20
-  const start = view.value.dates.indexOf(props.date) + 1
+  const start = view.value.dates.indexOf(column.date) + 1
+  const measurementsCache = internal.value.colVirtualizer!.measurementsCache
 
   dateBoundaries.length = 0
 
   for (let i = start; i < view.value.dates.length; i++) {
     const date = view.value.dates[i]
-    const size = internal.value.durations.get(date)! * internal.value.scale
+    const size = measurementsCache[i].size
 
     dateBoundaries.push({ id: date, edge })
     edge += size
@@ -108,20 +109,14 @@ function setDateResizeBoundaries(): void {
 }
 function setResourceResizeBoundaries(): void {
   let edge = 20
-  const arr = Array.from(resources.value.values())
-  const start = arr.findIndex(v => v.id === props.resource.id) + 1
+  const start = resources.value.map.get(column.resource.id)! + 1
+  const measurementsCache = internal.value.rowVirtualizer!.measurementsCache
 
   resourceBoundaries.length = 0
 
-  for (let i = start; i < arr.length; i++) {
-    const resource = arr[i]
-
-    if ('isGroup' in resource) {
-      edge += layout.value.resourceGroupSize
-      continue
-    }
-
-    const size = resource.maxEvents * layout.value.eventSize
+  for (let i = start; i < resources.value.values.length; i++) {
+    const resource = resources.value.values[i]
+    const size = measurementsCache[i].size
 
     resourceBoundaries.push({ id: resource.id, edge })
     edge += size

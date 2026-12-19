@@ -2,7 +2,7 @@
 import { toValue } from 'vue'
 import { Temporal } from 'temporal-polyfill'
 // Types
-import type { BuildViewOptions, BuildViewResult, Duration } from '../types'
+import type { BuildViewOptions, BuildViewResult, Duration, DayOfWeek } from '../types'
 // API
 import DEFAULTS from './Defaults'
 
@@ -43,7 +43,7 @@ function buildDates(date: Temporal.PlainDate, period: Duration, span: number, un
   return result
 }
 
-function startOfPeriod(date: Temporal.PlainDate, period: Duration, firstDayOfWeek?: number): Temporal.PlainDate {
+function startOfPeriod(date: Temporal.PlainDate, period: Duration, firstDayOfWeek?: DayOfWeek): Temporal.PlainDate {
   let result = date
 
   if (period === 'years')

@@ -1,126 +1,149 @@
 import { App } from 'vue';
+import { BuildApiResult as BuildApiResult_2 } from '..';
+import { ColumnContext as ColumnContext_2 } from '..';
+import { ColumnHeadContext as ColumnHeadContext_2 } from '..';
 import { ComponentOptionsMixin } from 'vue';
 import { ComponentProvideOptions } from 'vue';
 import { ComputedRef } from 'vue';
 import { default as create } from './api';
+import { CSSProperties } from 'vue';
 import { DefineComponent } from 'vue';
+import { Event as Event_3 } from '..';
+import { InternalResourceOrGroup as InternalResourceOrGroup_2 } from '../..';
+import { InternalResourceOrGroup as InternalResourceOrGroup_3 } from '..';
+import { MaybeRef } from 'vue';
+import { MaybeRefOrGetter } from 'vue';
 import { PublicProps } from 'vue';
 import { Ref } from 'vue';
+import { RowContext as RowContext_2 } from '..';
 import { ScrollToOptions as ScrollToOptions_2 } from '@tanstack/vue-virtual';
 import { ShallowRef } from 'vue';
 import { UnwrapRef } from 'vue';
 import { VirtualItem } from '@tanstack/virtual-core';
 import { VirtualItem as VirtualItem_2 } from '@tanstack/vue-virtual';
 import { Virtualizer as Virtualizer_2 } from '@tanstack/vue-virtual';
-import { Virtualizer as Virtualizer_3 } from '@tanstack/virtual-core';
 
-declare const __VLS_component: DefineComponent<__VLS_Props, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {}, HTMLDivElement>;
+declare const __VLS_component: DefineComponent<__VLS_Props, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {
+calendarEl: HTMLDivElement;
+resourcesEl: HTMLDivElement;
+timelineEl: HTMLDivElement;
+}, HTMLDivElement>;
 
-declare const __VLS_component_2: DefineComponent<__VLS_Props_2, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props_2> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {}, HTMLDivElement>;
+declare const __VLS_component_2: DefineComponent<__VLS_Props_2, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props_2> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {}, any>;
 
-declare const __VLS_component_3: DefineComponent<Props, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<Props> & Readonly<{}>, {
-droppable: boolean;
-}, {}, {}, {}, string, ComponentProvideOptions, false, {}, HTMLDivElement>;
+declare const __VLS_component_3: DefineComponent<__VLS_Props_3, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props_3> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {}, any>;
 
-declare const __VLS_component_4: DefineComponent<__VLS_Props_3, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props_3> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {}, any>;
+declare const __VLS_component_4: DefineComponent<__VLS_Props_4, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props_4> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {}, HTMLDivElement>;
 
-declare const __VLS_component_5: DefineComponent<__VLS_Props_4, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props_4> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {}, HTMLDivElement>;
+declare const __VLS_component_5: DefineComponent<__VLS_Props_6, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props_6> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {}, HTMLDivElement>;
+
+declare const __VLS_component_6: DefineComponent<__VLS_Props_7, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props_7> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {}, any>;
+
+declare const __VLS_component_7: DefineComponent<__VLS_Props_8, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props_8> & Readonly<{}>, {}, {}, {}, {}, string, ComponentProvideOptions, false, {}, any>;
 
 declare type __VLS_Props = {
     cullendar: BuildApiResult;
 };
 
 declare type __VLS_Props_2 = {
+    row: VirtualItem_2;
+    col: VirtualItem_2;
+};
+
+declare type __VLS_Props_3 = {
+    row: VirtualItem_2;
+};
+
+declare type __VLS_Props_4 = {
     cullendar: BuildApiResult;
     data: object | Event;
     dragClass?: string;
     ghostClass?: string;
 };
 
-declare type __VLS_Props_3 = {
-    row: VirtualItem_2;
-    resource: Resource;
-    virtualizer: Virtualizer;
-    size: number;
+declare type __VLS_Props_5 = {
+    droppable?: boolean;
 };
 
-declare type __VLS_Props_4 = {
+declare type __VLS_Props_6 = {
     event: Event_2;
-    resource: InternalResource;
-    date: string;
+};
+
+declare type __VLS_Props_7 = {
+    col: VirtualItem_2;
+};
+
+declare type __VLS_Props_8 = {
+    row: VirtualItem_2;
 };
 
 declare function __VLS_template(): {
     attrs: Partial<{}>;
     slots: {
-        resourceGroup?(_: {
-            resource: InternalResourceGroup;
-        }): any;
         resource?(_: {
-            resource: InternalResource;
+            api: BuildApiResult;
+            row: VirtualItem;
         }): any;
-        dayHead?(_: {
-            date: string;
+        head?(_: {
+            api: BuildApiResult;
+            col: VirtualItem;
         }): any;
-        day?(_: {
-            resource: InternalResource;
-            date: string;
-            events: Event_2[];
-        }): any;
-        event?(_: {
-            resource: InternalResource;
-            event: Event_2;
-            date: string;
-            key: string;
+        column?(_: {
+            api: BuildApiResult;
+            row: VirtualItem;
+            col: VirtualItem;
         }): any;
         row?(_: {
-            resource: InternalResource | InternalResourceGroup;
+            api: BuildApiResult;
             row: VirtualItem;
-            virtualizer: Virtualizer_3<HTMLElement, Element>;
-            size: number;
         }): any;
-        default?(_: {}): any;
+        default?(_: {
+            api: BuildApiResult;
+        }): any;
     };
-    refs: {};
+    refs: {
+        calendarEl: HTMLDivElement;
+        resourcesEl: HTMLDivElement;
+        timelineEl: HTMLDivElement;
+    };
     rootEl: HTMLDivElement;
 };
 
 declare function __VLS_template_2(): {
     attrs: Partial<{}>;
     slots: {
-        default?(_: {}): any;
+        default?(_: {
+            resource: InternalResourceOrGroup_2;
+            date: string;
+            events: Event_2[];
+            style: CSSProperties;
+            isResizeOver: boolean;
+        }): any;
     };
     refs: {};
-    rootEl: HTMLDivElement;
+    rootEl: any;
 };
 
 declare function __VLS_template_3(): {
     attrs: Partial<{}>;
     slots: {
         default?(_: {
-            date: string;
-            resource: InternalResource;
-            events: Event_2[];
-            isDragOver: boolean;
-            isResizeOver: boolean;
+            resource: InternalResourceOrGroup_3;
+            events: Event_3[];
+            style: CSSProperties;
         }): any;
     };
     refs: {};
-    rootEl: HTMLDivElement;
+    rootEl: any;
 };
 
 declare function __VLS_template_4(): {
     attrs: Partial<{}>;
     slots: {
-        default?(_: {
-            row: VirtualItem_2;
-            resource: Resource;
-            virtualizer: Virtualizer;
-            eventRows: EventRow[];
-        }): any;
+        default?(_: {}): any;
     };
     refs: {};
-    rootEl: any;
+    rootEl: HTMLDivElement;
 };
 
 declare function __VLS_template_5(): {
@@ -134,6 +157,32 @@ declare function __VLS_template_5(): {
     rootEl: HTMLDivElement;
 };
 
+declare function __VLS_template_6(): {
+    attrs: Partial<{}>;
+    slots: {
+        default?(_: {
+            date: string;
+            style: CSSProperties;
+        }): any;
+    };
+    refs: {};
+    rootEl: any;
+};
+
+declare function __VLS_template_7(): {
+    attrs: Partial<{}>;
+    slots: {
+        default?(_: {
+            resource: InternalResourceOrGroup;
+            events: Event_2[];
+            style: CSSProperties;
+            eventRows: EventRow[];
+        }): any;
+    };
+    refs: {};
+    rootEl: any;
+};
+
 declare type __VLS_TemplateResult = ReturnType<typeof __VLS_template>;
 
 declare type __VLS_TemplateResult_2 = ReturnType<typeof __VLS_template_2>;
@@ -143,6 +192,10 @@ declare type __VLS_TemplateResult_3 = ReturnType<typeof __VLS_template_3>;
 declare type __VLS_TemplateResult_4 = ReturnType<typeof __VLS_template_4>;
 
 declare type __VLS_TemplateResult_5 = ReturnType<typeof __VLS_template_5>;
+
+declare type __VLS_TemplateResult_6 = ReturnType<typeof __VLS_template_6>;
+
+declare type __VLS_TemplateResult_7 = ReturnType<typeof __VLS_template_7>;
 
 declare type __VLS_WithTemplateSlots<T, S> = T & {
     new (): {
@@ -174,8 +227,28 @@ declare type __VLS_WithTemplateSlots_5<T, S> = T & {
     };
 };
 
-declare interface BuildApiResult extends UnwrapRef<{
-    elements: Ref<BuildElementsResult>;
+declare type __VLS_WithTemplateSlots_6<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};
+
+declare type __VLS_WithTemplateSlots_7<T, S> = T & {
+    new (): {
+        $slots: S;
+    };
+};
+
+export declare interface BuildApiOptions {
+    view?: MaybeRefOrGetter<BuildViewOptions>;
+    layout?: MaybeRefOrGetter<BuildLayoutOptions>;
+    events?: MaybeRefOrGetter<Event_2[]>;
+    resources?: MaybeRefOrGetter<Resource[]>;
+    callbacks?: MaybeRefOrGetter<BuildCallbacksOptions>;
+}
+
+export declare interface BuildApiResult extends UnwrapRef<{
+    elements: BuildElementsResult;
     view: ComputedRef<BuildViewResult>;
     layout: ComputedRef<BuildLayoutResult>;
     events: ComputedRef<BuildEventsResult>;
@@ -186,94 +259,155 @@ declare interface BuildApiResult extends UnwrapRef<{
 }> {
 }
 
-declare interface BuildCallbacksResult {
-    onReady: (api: BuildApiResult) => void;
-    onView: (view: BuildViewResult) => void;
-    onAddEvent: (payload: DragDropCallbackPayload) => void;
-    onMoveEvent: (payload: DragDropCallbackPayload) => void;
-    onResizeEvent: (payload: OnResizeEventCallbackPayload) => void;
-    onBeforeDropEvent: (payload: DragDropCallbackPayload) => boolean;
-    onDayEnter: (payload: DragDropCallbackPayload) => void;
+export declare type BuildCallbacksOptions = {
+    [K in keyof BuildCallbacksResult]?: MaybeRef<BuildCallbacksResult[K]>;
+};
+
+export declare interface BuildCallbacksResult {
+    onReady: OnReadyCallback;
+    onView: OnViewCallback;
+    onAddEvent: OnAddEventCallback;
+    onMoveEvent: OnMoveEventCallback;
+    onResizeEvent: OnResizeEventCallback;
+    onBeforeDropEvent: OnBeforeDropEventCallback;
 }
 
-declare interface BuildElementsResult {
-    calendar: HTMLElement;
-    timeline: HTMLElement;
-    resources: HTMLElement;
+export declare interface BuildElementsResult {
+    calendar: Ref<HTMLElement>;
+    timeline: Ref<HTMLElement>;
+    resources: Ref<HTMLElement>;
+    timelineClientWidth: Ref<number>;
+    timelineScrollbarHeight: Ref<number>;
 }
 
-declare type BuildEventsResult = Map<string, DateEventsMap>;
+export declare type BuildEventsResult = {
+    values: Event_2[];
+    resourceDateMap: Map<string, Map<string, Event_2[]>>;
+};
 
-declare interface BuildInternalResult {
+export declare interface BuildInternalResult {
     id: string;
     dataTransferType: string;
-    virtualizer: ShallowRef<Virtualizer | undefined>;
+    rowVirtualizer: ShallowRef<Virtualizer | undefined>;
+    colVirtualizer: ShallowRef<Virtualizer | undefined>;
     scale: ComputedRef<number>;
     durations: ComputedRef<Map<string, number>>;
+    width: ComputedRef<number>;
     isDragging: Ref<boolean>;
     isResizing: Ref<boolean>;
     resizeDates: Ref<Set<string>>;
     resizeResources: Ref<Set<string>>;
-    fit: (value: number) => void;
+    collapsedResourceGroups: Ref<Set<string>>;
 }
 
-declare interface BuildLayoutResult {
+export declare type BuildLayoutOptions = {
+    daySize?: MaybeRefOrGetter<number | undefined>;
+    dayHeadSize?: MaybeRefOrGetter<number | undefined>;
+    rowSize?: MaybeRef<number | RowSizeOption | undefined>;
+    resourcesClass?: MaybeRefOrGetter<string | undefined>;
+    timelineClass?: MaybeRefOrGetter<string | undefined>;
+    overscan?: MaybeRefOrGetter<number | OverscanOption>;
+};
+
+export declare interface BuildLayoutResult {
     daySize: number;
     dayHeadSize: number;
-    eventSize: number;
-    resourceGroupSize: number;
+    rowSize: RowSizeOption;
     resourcesClass?: string;
     timelineClass?: string;
-    overscan: number;
+    overscan: OverscanOption;
 }
 
-declare type BuildResourcesResult = Map<string, InternalResourceGroup | InternalResource>;
+export declare interface BuildResourcesResult {
+    values: InternalResourceOrGroup[];
+    map: Map<string, number>;
+}
 
-declare interface BuildUtilsResult {
-    getEvents: (resourceId: string, date?: string) => Set<Event_2>;
+export declare interface BuildUtilsResult {
+    getEvents: (resourceId: string, date?: string) => Event_2[];
     getResource: (id: string) => Resource | undefined;
     scrollToDate: (date: string, options?: ScrollToOptions_2) => void;
+    scrollToResource: (resourceId: string, options?: ScrollToOptions_2) => void;
 }
 
-declare interface BuildViewResult {
+export declare interface BuildViewOptions {
+    unit?: MaybeRefOrGetter<Duration | undefined>;
+    period?: MaybeRefOrGetter<Duration | undefined>;
+    span?: MaybeRefOrGetter<number | undefined>;
+    firstDayOfWeek?: MaybeRefOrGetter<DayOfWeek | undefined>;
+    date?: MaybeRefOrGetter<string | undefined>;
+    timezone?: MaybeRefOrGetter<string | undefined>;
+}
+
+export declare interface BuildViewResult {
     unit: Duration;
     period: Duration;
     start: string;
     end: string;
     timezone: string;
     span: number;
-    firstDayOfWeek?: number;
+    firstDayOfWeek?: DayOfWeek;
     dates: string[];
+}
+
+export declare const Column: __VLS_WithTemplateSlots_2<typeof __VLS_component_2, __VLS_TemplateResult_2["slots"]>;
+
+export declare interface ColumnContext {
+    resource: InternalResourceOrGroup;
+    date: string;
+    events: Event_2[];
+    style: CSSProperties;
+    isResizeOver: boolean;
+}
+
+export declare const ColumnDropzone: DefineComponent<__VLS_Props_5, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, string, PublicProps, Readonly<__VLS_Props_5> & Readonly<{}>, {
+droppable: boolean;
+}, {}, {}, {}, string, ComponentProvideOptions, false, {}, any>;
+
+export declare const ColumnHead: __VLS_WithTemplateSlots_6<typeof __VLS_component_6, __VLS_TemplateResult_6["slots"]>;
+
+export declare interface ColumnHeadContext {
+    date: string;
+    style: CSSProperties;
 }
 
 export { create }
 
 export declare const Cullendar: __VLS_WithTemplateSlots<typeof __VLS_component, __VLS_TemplateResult["slots"]>;
 
-declare type DateEventsMap = Map<string, Set<Event_2>>;
+export declare type DayOfWeek = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 declare const _default: {
     install: (app: App) => App<any>;
 };
 export default _default;
 
-declare interface DragDropCallbackPayload extends ToPayloadOptions {
+export declare interface DefaultOptions {
+    unit: Duration;
+    period: Duration;
+    timezone: string;
+    span: number;
+    rowSize: number;
+    daySize: number;
+    dayHeadSize: number;
+    overscan: OverscanOption;
+}
+
+export declare interface DragDropCallbackPayload extends ToPayloadOptions {
     date: string;
-    resource: InternalResource;
+    resource: InternalResourceOrGroup;
     view: BuildViewResult;
 }
 
-declare interface DragDropNewTimesResult {
+export declare interface DragDropNewTimesResult {
     start: string;
     end: string;
 }
 
-declare const DragEvent_2: __VLS_WithTemplateSlots_2<typeof __VLS_component_2, __VLS_TemplateResult_2["slots"]>;
+declare const DragEvent_2: __VLS_WithTemplateSlots_4<typeof __VLS_component_4, __VLS_TemplateResult_4["slots"]>;
 export { DragEvent_2 as DragEvent }
 
-export declare const DropDay: __VLS_WithTemplateSlots_3<typeof __VLS_component_3, __VLS_TemplateResult_3["slots"]>;
-
-declare type Duration = 'days' | 'weeks' | 'months' | 'years';
+export declare type Duration = 'days' | 'weeks' | 'months' | 'years';
 
 declare interface Event_2 extends Record<string, any> {
     id: string;
@@ -281,68 +415,114 @@ declare interface Event_2 extends Record<string, any> {
     end: string;
     resourceId: string | string[];
 }
+export { Event_2 as Event }
 
-declare interface EventRow {
+export declare interface EventRow {
     event: Event_2;
     start: number;
     end: number;
     size: number;
 }
 
-declare interface InternalResource {
+export declare interface EventRowMeasurement {
+    event: Event_2;
+    start: number;
+    duration: number;
+}
+
+export declare interface InternalResource {
     id: string;
     nOrder?: number;
+    isGroup: false;
     isEventDroppable: boolean;
-    maxEvents: number;
     data: Record<string, any>;
 }
 
-declare interface InternalResourceGroup {
-    id: string;
-    nOrder?: number;
+export declare interface InternalResourceGroup extends Omit<InternalResource, 'isGroup'> {
+    resources: InternalResource[];
     isGroup: true;
     isCollapsed: boolean;
-    resources: InternalResource[];
-    data: Record<string, any>;
     open: () => void;
     close: () => void;
+    toggle: () => void;
 }
 
-declare interface OnResizeEventCallbackPayload {
+export declare type InternalResourceOrGroup = InternalResource | InternalResourceGroup;
+
+export declare type OnAddEventCallback = (payload: DragDropCallbackPayload) => void;
+
+export declare type OnBeforeDropEventCallback = (payload: DragDropCallbackPayload) => boolean;
+
+export declare type OnMoveEventCallback = (payload: DragDropCallbackPayload) => void;
+
+export declare type OnReadyCallback = (api: BuildApiResult) => void;
+
+export declare type OnResizeEventCallback = (payload: OnResizeEventCallbackPayload) => void;
+
+export declare interface OnResizeEventCallbackPayload {
     event: Event_2;
-    resource: InternalResource;
+    resource: InternalResourceOrGroup;
     resources: Resource[];
     date: string;
     dates: string[];
     view: BuildViewResult;
 }
 
-declare interface Props {
-    date: string;
-    resource: InternalResource;
-    events: Event_2[];
-    droppable?: boolean;
-    dragoverClass?: string;
-    resizeoverClass?: string;
+export declare type OnViewCallback = (view: BuildViewResult) => void;
+
+export declare interface OverscanOption {
+    x: number;
+    y: number;
+}
+
+export declare interface ResizeBoundary {
+    id: string;
+    edge: number;
 }
 
 export declare const ResizeHandle: __VLS_WithTemplateSlots_5<typeof __VLS_component_5, __VLS_TemplateResult_5["slots"]>;
 
-declare interface Resource extends Record<string, any> {
+export declare interface Resource extends Record<string, any> {
     id: string;
     nOrder?: number;
     isEventDroppable?: boolean;
     resources?: Resource[];
 }
 
-export declare const Row: __VLS_WithTemplateSlots_4<typeof __VLS_component_4, __VLS_TemplateResult_4["slots"]>;
+export declare const Row: __VLS_WithTemplateSlots_3<typeof __VLS_component_3, __VLS_TemplateResult_3["slots"]>;
 
-declare interface ToPayloadOptions {
+export declare interface RowContext {
+    resource: InternalResourceOrGroup;
+    events: Event_2[];
+    style: CSSProperties;
+}
+
+export declare type RowSizeOption = (payload: RowSizePayload) => number;
+
+export declare interface RowSizePayload {
+    api: BuildApiResult;
+    index: number;
+    resource: InternalResourceOrGroup;
+}
+
+export declare type ScrollSource = 'Timeline' | 'Resources';
+
+export declare const TimelineRow: __VLS_WithTemplateSlots_7<typeof __VLS_component_7, __VLS_TemplateResult_7["slots"]>;
+
+export declare interface ToPayloadOptions {
     data?: object;
     event?: Event_2;
     times?: DragDropNewTimesResult;
 }
 
-declare type Virtualizer = Virtualizer_2<HTMLElement, Element>;
+export declare function useApi(): BuildApiResult_2;
+
+export declare function useColumn(): ColumnContext_2;
+
+export declare function useColumnHead(): ColumnHeadContext_2;
+
+export declare function useRow(): RowContext_2;
+
+export declare type Virtualizer = Virtualizer_2<HTMLElement, Element>;
 
 export { }

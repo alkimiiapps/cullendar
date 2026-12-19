@@ -1,76 +1,123 @@
 <template>
   <div
+    ref="calendarEl"
     :id="internal.id"
     :data-dragging="internal.isDragging"
     :data-resizing="internal.isResizing"
     class="cullendar"
-    style="height:100%;display:flex;overflow:hidden;">
-    <Resources
-      v-slot="{ resource }"
-      :rows="rows">
-      <slot v-if="'isGroup' in resource" name="resourceGroup" v-bind="{ resource }"/>
-      <slot v-else name="resource" v-bind="{ resource }"/>
-    </Resources>
-    <Timeline
-      :rows="rows"
-      :columns="view.dates">
-      <template #head="scope">
-        <slot name="dayHead" v-bind="scope"/>
-      </template>
-      <template #default="{ resource, date }">
-        <Day
-          v-if="!('isGroup' in resource)"
-          v-slot="{ events }"
-          :date="date"
-          :resource="resource">
-          <slot name="day" v-bind="{ resource, date, events }">
-            <slot
-              v-for="event in events"
-              :key="event.id"
-              name="event"
-              v-bind="{ resource, event, date }"/>
-          </slot>
-        </Day>
-      </template>
-      <template #row="scope">
-        <slot name="row" v-bind="scope"/>
-      </template>
-    </Timeline>
-    <slot/>
+    style="height:100%;min-width:0;display:flex;overflow:hidden;">
+    <div
+      ref="resourcesEl"
+      :class="['cullendar-resources', layout.resourcesClass]"
+      style="flex-shrink:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;border-block:none!important;"
+      @scroll.passive="onScroll('Resources')">
+      <div :style="style">
+        <template
+          v-for="row in virtualRows"
+          :key="`row-${row.index}`">
+          <slot
+            name="resource"
+            v-bind="{ api: cullendar, row }"/>
+        </template>
+      </div>
+    </div>
+    <div
+      ref="timelineEl"
+      :class="['cullendar-timeline', layout.timelineClass]"
+      style="min-width:0;flex:1;overflow:auto;border-block:none!important;"
+      @scroll.passive="onScroll('Timeline')">
+      <Timeline
+        :rows="virtualRows"
+        :height="totalSize">
+        <template #head="{ col }">
+          <slot
+            name="head"
+            v-bind="{ api: cullendar, col }"/>
+        </template>
+        <template #column="{ row, col }">
+          <slot
+            name="column"
+            v-bind="{ api: cullendar, row, col }"/>
+        </template>
+        <template #row="{ row }">
+          <slot
+            name="row"
+            v-bind="{ api: cullendar, row }"/>
+        </template>
+      </Timeline>
+    </div>
+    <slot v-bind="{ api: cullendar }"/>
   </div>
 </template>
 
 <script lang="ts" setup>
 // Libraries
-import { computed, toRefs, provide, onMounted } from 'vue'
+import { computed, watch, toRefs, onMounted, onUnmounted, provide, type CSSProperties } from 'vue'
+import { useVirtualizer } from '@tanstack/vue-virtual'
 // Types
-import type { InternalResource, InternalResourceGroup, BuildApiResult } from './types'
+import type { BuildApiResult, ScrollSource } from './types'
+// Utils
+import toPx from './utils/format/ToPx'
+// Composables
+import { ApiKey } from './composables/Inject/keys.ts'
 // Components
-import Timeline from './components/Timeline.vue'
-import Resources from './components/Resources.vue'
-import Day from './components/Day.vue'
+import Timeline from './components/Timeline/index.vue'
 
 const props = defineProps<{ cullendar: BuildApiResult }>()
 
-provide('api', props.cullendar)
+provide(ApiKey, props.cullendar)
 
-const { internal, elements, view, resources } = toRefs(props.cullendar)
+const { layout, resources, internal } = toRefs(props.cullendar)
+const { calendar: calendarEl, timeline: timelineEl, resources: resourcesEl, timelineClientWidth, timelineScrollbarHeight } = toRefs(props.cullendar.elements)
 
-const rows = computed<(InternalResource | InternalResourceGroup)[]>(() => Array.from(resources.value.values()))
+let lastScrollTop = 0
+let resizeObserver: ResizeObserver
+
+const rowSizes = computed(() => resources.value.values.map((resource, index) => layout.value.rowSize({ api: props.cullendar, index, resource })))
+
+const options = computed(() => ({
+  count: resources.value.values.length,
+  getScrollElement: () => timelineEl.value,
+  paddingStart: layout.value.dayHeadSize,
+  overscan: layout.value.overscan.y,
+  estimateSize: (index: number): number => rowSizes.value[index]
+}))
+
+const virtualizer = useVirtualizer(options)
+internal.value.rowVirtualizer = virtualizer.value
+
+const virtualRows = computed(() => virtualizer.value.getVirtualItems())
+const totalSize = computed(() => virtualizer.value.getTotalSize())
+const style = computed<CSSProperties>(() => ({
+  height: toPx(totalSize.value),
+  position: 'relative',
+  marginBottom: toPx(timelineScrollbarHeight.value)
+}))
+
+watch(rowSizes, () => virtualizer.value.measure())
 
 onMounted(() => {
-  elements.value.timeline.addEventListener('scroll', onScroll)
-  elements.value.resources.addEventListener('scroll', onScroll)
+  resizeObserver = new ResizeObserver(onResize)
+  resizeObserver.observe(timelineEl.value)
 })
+onUnmounted(() => resizeObserver.disconnect())
 
-function onScroll(e: Event): void {
-  const target = e.target as HTMLElement
-  const syncTarget = target.classList.contains('cullendar-timeline') ? elements.value.resources : elements.value.timeline
+function onScroll(source: ScrollSource): void {
+  const from = source === 'Timeline' ? timelineEl.value : resourcesEl.value
+  const to = source === 'Timeline' ? resourcesEl.value : timelineEl.value
+  const top = from.scrollTop
 
-  syncTarget.removeEventListener('scroll', onScroll)
-  syncTarget.scrollTop = target.scrollTop
+  if (top === lastScrollTop)
+    return
 
-  requestAnimationFrame(() => syncTarget.addEventListener('scroll', onScroll))
+  lastScrollTop = top
+  to.scrollTop = top
+}
+function onResize() {
+  const el = timelineEl.value
+
+  timelineClientWidth.value = el.clientWidth
+  timelineScrollbarHeight.value = el.offsetHeight - el.clientHeight
 }
 
 defineOptions({ name: 'Cullendar' })

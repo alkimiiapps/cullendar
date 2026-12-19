@@ -10,7 +10,6 @@ export default function build(options: BuildCallbacksOptions = {}): BuildCallbac
     onAddEvent: unref(options.onAddEvent) ?? (() => {}),
     onMoveEvent: unref(options.onMoveEvent) ?? (() => {}),
     onResizeEvent: unref(options.onResizeEvent) ?? (() => {}),
-    onBeforeDropEvent: unref(options.onBeforeDropEvent) ?? (() => true),
-    onDayEnter: unref(options.onDayEnter) ?? (() => {})
+    onBeforeDropEvent: unref(options.onBeforeDropEvent) ?? (() => true)
   }
 }

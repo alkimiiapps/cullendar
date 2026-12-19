@@ -6,21 +6,27 @@ import toArray from '../utils/ToArray'
 import getOrSet from '../utils/map/GetOrSet'
 
 export default function build(events: Event[] = [], timezone: string): BuildEventsResult {
-  const resourceDateMap = new Map()
+  const values: Event[] = []
+  const resourceDateMap = new Map<string, Map<string, Event[]>>()
 
   for (var i = 0; i < events.length; i++) {
     const event = events[i]
     const date = toPlainDateString(event.start, timezone)
-    const resourceIds = toArray(event.resourceId)
+    const resourceIds = [...new Set(toArray(event.resourceId))]
 
     for (var j = 0; j < resourceIds.length; j++) {
       const resourceId = resourceIds[j]
-      const dateMap = getOrSet(resourceDateMap, resourceId, new Map())
-      const eventSet = getOrSet(dateMap, date, new Set())
+      const dateMap = getOrSet<string, Map<string, Event[]>>(resourceDateMap, resourceId, new Map())
+      const eventsPerDate = getOrSet(dateMap, date, [])
 
-      eventSet.add(event)
+      eventsPerDate.push(event)
     }
+
+    values.push(event)
   }
 
-  return resourceDateMap
+  return {
+    values,
+    resourceDateMap
+  }
 }

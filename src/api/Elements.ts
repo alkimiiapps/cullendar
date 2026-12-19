@@ -1,11 +1,21 @@
+// Libraries
+import { ref } from 'vue'
+// Types
 import type { BuildElementsResult } from '../types'
 
-export default function build(id: string): BuildElementsResult {
-  const calendar = document.getElementById(id) as HTMLElement
+export default function build(): BuildElementsResult {
+  const calendar = ref()
+  const timeline = ref()
+  const resources = ref()
+
+  const timelineClientWidth = ref(0)
+  const timelineScrollbarHeight = ref(0)
 
   return {
     calendar,
-    timeline: calendar.querySelector('.cullendar-timeline') as HTMLElement,
-    resources: calendar.querySelector('.cullendar-resources') as HTMLElement
+    timeline,
+    resources,
+    timelineClientWidth,
+    timelineScrollbarHeight
   }
 }

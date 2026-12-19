@@ -7,9 +7,8 @@ const DEFAULTS: DefaultOptions = {
   span: 1,
   daySize: 160,
   dayHeadSize: 32,
-  eventSize: 48,
-  resourceGroupSize: 24,
-  overscan: 0
+  rowSize: 48,
+  overscan: { x: 0, y: 0 }
 }
 
 export default DEFAULTS
